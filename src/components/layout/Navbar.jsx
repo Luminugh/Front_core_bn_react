@@ -8,16 +8,16 @@ export default function Navbar() {
   return (
     <header className="navbar">
       <div className="navbar__brand">
-        <Logo size={36} variant="light" />
+        <Logo size={38} variant="dark" />
       </div>
       <div className="navbar__user">
         {user && (
-          <span>
-            {user.nombre} · <strong>{user.rol}</strong> · Ag. {user.codagencia}
+          <span className="navbar__user-chip">
+            {user.nombre} <strong>{user.rol}</strong> <em>Ag. {user.codagencia}</em>
           </span>
         )}
         <button className="navbar__logout" onClick={cerrarSesion}>
-          <LogOut size={15} strokeWidth={2.4} style={{ verticalAlign: '-2px' }} /> Cerrar sesión
+          <LogOut size={15} strokeWidth={2.4} style={{ verticalAlign: '-2px' }} /> Cerrar sesion
         </button>
       </div>
     </header>

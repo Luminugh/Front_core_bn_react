@@ -1,272 +1,76 @@
 import { useState } from 'react'
-import { ShieldCheck, User, Lock, LogIn } from 'lucide-react'
+import {
+  ShieldCheck,
+  User,
+  Lock,
+  LogIn,
+  BarChart3,
+  Landmark,
+  FileCheck2,
+  Building2,
+  ArrowRight,
+} from 'lucide-react'
 import Logo from '../components/ui/Logo.jsx'
 import Carrusel from '../components/ui/Carrusel.jsx'
 import { useAuth } from '../hooks/useAuth.js'
 import '../styles/home.css'
 
-/* ───────── Fondos SVG de las diapositivas ───────── */
-
-const chips = (arr) => (
-  <div className="carrusel__chips">
-    {arr.map((v) => (
-      <span className="carrusel__chip" key={v}>
-        {v}
-      </span>
-    ))}
+const slideImage = (src, variant, alt = '') => (
+  <div className={`bn-slide-media bn-slide-media--${variant}`}>
+    <img src={src} alt={alt} />
   </div>
 )
 
-// Flor multicolor (colores del logo) usada como decoración del login.
-const PETALOS = [
-  { a: 0, c: '#e6398b' },
-  { a: 60, c: '#f7941e' },
-  { a: 120, c: '#fbc02d' },
-  { a: 180, c: '#4caf50' },
-  { a: 240, c: '#00a9a5' },
-  { a: 300, c: '#8e24aa' },
-]
-const Flor = ({ className }) => (
-  <svg className={className} viewBox="0 0 200 200" aria-hidden="true">
-    {PETALOS.map((p) => (
-      <ellipse key={p.a} cx="100" cy="50" rx="28" ry="52" fill={p.c} transform={`rotate(${p.a} 100 100)`} />
-    ))}
-    <circle cx="100" cy="100" r="34" fill="#fbc02d" />
-    <circle cx="100" cy="100" r="17" fill="#e2132b" />
-  </svg>
-)
-
-// Mensaje del día — destellos
-const SvgMensaje = (
-  <svg className="carrusel__svg" viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid slice">
-    <defs>
-      <linearGradient id="g-msg" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#e6398b" />
-        <stop offset="1" stopColor="#e2132b" />
-      </linearGradient>
-    </defs>
-    <rect width="1000" height="640" fill="url(#g-msg)" />
-    <circle cx="840" cy="150" r="175" fill="#ffffff" opacity="0.07" />
-    <circle cx="900" cy="560" r="120" fill="#ffffff" opacity="0.06" />
-    <g transform="translate(660,250)" fill="#ffffff" opacity="0.95">
-      <path d="M120 0 C134 70 170 106 240 120 C170 134 134 170 120 240 C106 170 70 134 0 120 C70 106 106 70 120 0 Z" />
-      <path d="M250 160 c6 28 22 44 50 50 c-28 6 -44 22 -50 50 c-6 -28 -22 -44 -50 -50 c28 -6 44 -22 50 -50 Z" opacity="0.8" />
-    </g>
-  </svg>
-)
-
-// Misión — diana
-const SvgMision = (
-  <svg className="carrusel__svg" viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid slice">
-    <defs>
-      <linearGradient id="g-mis" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#e2132b" />
-        <stop offset="1" stopColor="#f7941e" />
-      </linearGradient>
-    </defs>
-    <rect width="1000" height="640" fill="url(#g-mis)" />
-    <circle cx="840" cy="150" r="170" fill="#ffffff" opacity="0.07" />
-    <g transform="translate(650,200)">
-      <circle cx="130" cy="130" r="125" fill="none" stroke="#ffffff" strokeWidth="16" opacity="0.92" />
-      <circle cx="130" cy="130" r="80" fill="none" stroke="#ffffff" strokeWidth="16" opacity="0.85" />
-      <circle cx="130" cy="130" r="34" fill="#ffffff" />
-      <path d="M-10 290 L150 130" stroke="#ffe08a" strokeWidth="14" strokeLinecap="round" />
-      <path d="M120 130 h34 v34" fill="none" stroke="#ffe08a" strokeWidth="14" strokeLinecap="round" strokeLinejoin="round" />
-    </g>
-  </svg>
-)
-
-// Visión — ojo
-const SvgVision = (
-  <svg className="carrusel__svg" viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid slice">
-    <defs>
-      <linearGradient id="g-vis" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#00a9a5" />
-        <stop offset="1" stopColor="#0d3b66" />
-      </linearGradient>
-    </defs>
-    <rect width="1000" height="640" fill="url(#g-vis)" />
-    <circle cx="850" cy="540" r="150" fill="#ffffff" opacity="0.06" />
-    <g transform="translate(620,230)">
-      <path d="M0 90 C90 -12 270 -12 360 90 C270 192 90 192 0 90 Z" fill="#ffffff" opacity="0.96" />
-      <circle cx="180" cy="90" r="54" fill="#0d3b66" />
-      <circle cx="180" cy="90" r="26" fill="#00a9a5" />
-      <circle cx="198" cy="74" r="9" fill="#ffffff" />
-    </g>
-  </svg>
-)
-
-// Valores — gema
-const SvgValores = (
-  <svg className="carrusel__svg" viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid slice">
-    <defs>
-      <linearGradient id="g-val" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#8e24aa" />
-        <stop offset="1" stopColor="#e6398b" />
-      </linearGradient>
-    </defs>
-    <rect width="1000" height="640" fill="url(#g-val)" />
-    <circle cx="840" cy="150" r="170" fill="#ffffff" opacity="0.07" />
-    <g transform="translate(660,210)" fill="#ffffff">
-      <path d="M40 60 H200 L230 120 L120 250 L10 120 Z" opacity="0.96" />
-      <path d="M40 60 L70 120 H10 Z" opacity="0.6" />
-      <path d="M200 60 L170 120 H230 Z" opacity="0.6" />
-      <path d="M70 120 H170 L120 250 Z" opacity="0.75" />
-    </g>
-  </svg>
-)
-
-const SvgLavado = (
-  <svg className="carrusel__svg" viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid slice">
-    <defs>
-      <linearGradient id="g-lav" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#0d3b66" />
-        <stop offset="1" stopColor="#00a9a5" />
-      </linearGradient>
-    </defs>
-    <rect width="1000" height="640" fill="url(#g-lav)" />
-    <circle cx="800" cy="120" r="150" fill="#ffffff" opacity="0.07" />
-    <g transform="translate(700,360)">
-      <path d="M85 0 L160 30 V96 C160 150 128 176 85 192 C42 176 10 150 10 96 V30 Z" fill="#ffffff" opacity="0.96" />
-      <path d="M52 98 l24 24 l44 -56" fill="none" stroke="#00a9a5" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round" />
-    </g>
-  </svg>
-)
-
-const SvgPadre = (
-  <svg className="carrusel__svg" viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid slice">
-    <defs>
-      <linearGradient id="g-pad" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#8e24aa" />
-        <stop offset="0.55" stopColor="#e2132b" />
-        <stop offset="1" stopColor="#f7941e" />
-      </linearGradient>
-    </defs>
-    <rect width="1000" height="640" fill="url(#g-pad)" />
-    <circle cx="820" cy="130" r="150" fill="#ffffff" opacity="0.08" />
-    <g transform="translate(700,360)">
-      <rect x="10" y="70" width="170" height="120" rx="10" fill="#ffffff" opacity="0.96" />
-      <rect x="80" y="70" width="30" height="120" fill="#f7941e" />
-      <rect x="-4" y="48" width="198" height="34" rx="8" fill="#ffffff" />
-      <rect x="80" y="48" width="30" height="34" fill="#f7941e" />
-      <circle cx="78" cy="40" r="20" fill="none" stroke="#ffffff" strokeWidth="12" />
-      <circle cx="112" cy="40" r="20" fill="none" stroke="#ffffff" strokeWidth="12" />
-    </g>
-  </svg>
-)
-
-const SvgBandera = (
-  <svg className="carrusel__svg" viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid slice">
-    <defs>
-      <linearGradient id="g-ban" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#7a0d18" />
-        <stop offset="1" stopColor="#b50f22" />
-      </linearGradient>
-    </defs>
-    <rect width="1000" height="640" fill="url(#g-ban)" />
-    <circle cx="850" cy="520" r="140" fill="#ffffff" opacity="0.06" />
-    <g transform="translate(700,250)">
-      <rect x="0" y="0" width="10" height="230" rx="5" fill="#ffe08a" />
-      <circle cx="5" cy="0" r="9" fill="#ffe08a" />
-      <path d="M10 14 h70 v120 h-70 Z" fill="#e2132b" />
-      <path d="M80 14 h70 v120 h-70 Z" fill="#ffffff" />
-      <path d="M150 14 h70 v120 h-70 Z" fill="#e2132b" />
-    </g>
-  </svg>
-)
-
-const SvgMetas = (
-  <svg className="carrusel__svg" viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid slice">
-    <defs>
-      <linearGradient id="g-met" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0" stopColor="#1d7874" />
-        <stop offset="1" stopColor="#4caf50" />
-      </linearGradient>
-    </defs>
-    <rect width="1000" height="640" fill="url(#g-met)" />
-    <circle cx="800" cy="130" r="150" fill="#ffffff" opacity="0.07" />
-    <g transform="translate(700,360)">
-      <rect x="0" y="80" width="40" height="80" rx="6" fill="#ffffff" opacity="0.85" />
-      <rect x="60" y="50" width="40" height="110" rx="6" fill="#ffffff" opacity="0.9" />
-      <rect x="120" y="20" width="40" height="140" rx="6" fill="#ffffff" opacity="0.96" />
-      <path d="M10 70 L80 40 L140 12" fill="none" stroke="#ffe08a" strokeWidth="8" strokeLinecap="round" />
-      <path d="M120 12 h26 v26" fill="none" stroke="#ffe08a" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
-    </g>
-  </svg>
-)
-
-const FRASES_DIA = [
-  'El mejor servicio empieza con una sonrisa. ¡Hagamos crecer al Perú emprendedor!',
-  'Cada crédito bien evaluado es un sueño que despega. ¡Excelente semana!',
-  'Tu cercanía con el cliente es nuestra mayor fortaleza. ¡A por las metas!',
-  'Disciplina y constancia: así se construye una cartera sana.',
-  'Hoy es un gran día para superar tus objetivos. ¡Vamos con todo!',
-  'Trabajo en equipo: juntos llegamos más lejos. ¡Gracias por tu compromiso!',
-  'Cierra la semana con orgullo: tu esfuerzo transforma vidas.',
-]
-const fraseDelDia = FRASES_DIA[new Date().getDay()]
-
-const VALORES = ['Integridad', 'Compromiso', 'Trabajo en equipo', 'Innovación', 'Cercanía', 'Responsabilidad']
-
 const SLIDES = [
   {
-    badge: 'Mensaje del día',
-    titulo: 'Hoy es un buen día',
-    subtitulo: fraseDelDia,
-    svg: SvgMensaje,
+    badge: 'Core bancario',
+    titulo: 'Operacion institucional en tiempo real',
+    subtitulo: 'Cartera, captaciones, solicitudes, desembolsos y recuperaciones para agencias y jefaturas.',
+    svg: slideImage('/image/inclusion-financiera-bn.png', 'people'),
+    extra: (
+      <div className="carrusel__metrics">
+        <span>Dashboard</span>
+        <span>Mora</span>
+        <span>Captaciones</span>
+      </div>
+    ),
   },
   {
-    badge: 'Nuestra esencia',
-    titulo: 'Misión',
-    subtitulo:
-      'Impulsar el desarrollo de los emprendedores del Perú con soluciones financieras inclusivas, ágiles y responsables.',
-    svg: SvgMision,
-    extra: chips(['Inclusión', 'Agilidad', 'Responsabilidad']),
+    badge: 'Gobierno y entidades',
+    titulo: 'Seguimiento claro para productos y servicios',
+    subtitulo: 'Consulta operativa de creditos, pagos, recaudacion y movimientos por oficina.',
+    svg: slideImage('/image/prestamos-gobiernos.png', 'government'),
+    extra: (
+      <div className="carrusel__metrics">
+        <span>Solicitudes</span>
+        <span>Comite</span>
+        <span>Desembolso</span>
+      </div>
+    ),
   },
   {
-    badge: 'Nuestra esencia',
-    titulo: 'Visión',
-    subtitulo:
-      'Ser el core financiero de referencia en microfinanzas, reconocido por su tecnología, cercanía y solidez.',
-    svg: SvgVision,
-    extra: chips(['Tecnología', 'Cercanía', 'Solidez']),
+    badge: 'Seguridad primero',
+    titulo: 'Acceso interno protegido y trazable',
+    subtitulo: 'Diseñado para personal autorizado, con flujos de trabajo ordenados y control de informacion.',
+    svg: slideImage('/image/tributos.png', 'government', 'Tributos'),
+    extra: (
+      <div className="carrusel__metrics">
+        <span>Roles</span>
+        <span>Agencias</span>
+        <span>Control</span>
+      </div>
+    ),
   },
-  {
-    badge: 'Nuestra esencia',
-    titulo: 'Valores',
-    subtitulo: 'Los principios que guían cada decisión.',
-    svg: SvgValores,
-    extra: chips(VALORES),
-  },
-  {
-    badge: 'Hoy',
-    titulo: 'Capacitación: Prevención de Lavado de Activos',
-    subtitulo: 'Sesión obligatoria para asesores y administradores. Revisa tu correo institucional.',
-    svg: SvgLavado,
-  },
-  {
-    badge: 'Campaña',
-    titulo: 'Campaña Día del Padre',
-    subtitulo: 'Impulsa los créditos de consumo y microempresa durante todo junio.',
-    svg: SvgPadre,
-  },
-  {
-    badge: 'Junio',
-    titulo: 'Junio, Mes de la Bandera',
-    subtitulo: 'Orgullosos de servir al Perú emprendedor. ¡Feliz mes patrio!',
-    svg: SvgBandera,
-  },
-  {
-    badge: 'Productividad',
-    titulo: 'Metas del mes',
-    subtitulo: 'Revisa tu avance de colocaciones y cumplimiento en el dashboard.',
-    svg: SvgMetas,
-  },
+]
+
+const MODULES = [
+  { icon: BarChart3, label: 'Dashboard', text: 'Cartera, mora e indicadores clave.' },
+  { icon: Landmark, label: 'Captaciones', text: 'Ahorros y saldos por agencia.' },
+  { icon: FileCheck2, label: 'Solicitudes', text: 'Evaluacion, comite y desembolso.' },
 ]
 
 export default function HomePage() {
   const { loading, error, iniciarSesion } = useAuth()
-
   const [dni, setDni] = useState('')
   const [password, setPassword] = useState('')
   const [recordar, setRecordar] = useState(true)
@@ -282,30 +86,50 @@ export default function HomePage() {
       <div className="home__franja" />
 
       <header className="home-header">
-        <Logo size={56} />
-        <span className="home-header__chip">Sistema interno · Uso exclusivo del personal</span>
+        <Logo size={54} />
+        <nav className="home-header__nav" aria-label="Accesos institucionales">
+          <span>Clientes</span>
+          <span>Entidades del Gobierno</span>
+          <span>Productos y Servicios</span>
+        </nav>
+        <span className="home-header__chip">
+          <ShieldCheck size={15} /> Sistema interno
+        </span>
       </header>
 
-      <div className="home-split">
-        {/* ───────── Izquierda: carrusel a pantalla completa ───────── */}
-        <div className="split-info">
-          <Carrusel slides={SLIDES} intervalo={6000} fill />
-        </div>
+      <main className="home-split">
+        <section className="split-info" aria-label="Resumen del core bancario">
+          <Carrusel slides={SLIDES} intervalo={6500} fill />
 
-        {/* ───────── Derecha: login ───────── */}
+          <div className="home-module-row">
+            {MODULES.map(({ icon: Icon, label, text }) => (
+              <article className="home-module" key={label}>
+                <Icon size={20} strokeWidth={2.3} />
+                <div>
+                  <strong>{label}</strong>
+                  <span>{text}</span>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
         <aside className="split-login">
-          <Flor className="split-login__flor split-login__flor--1" />
-          <Flor className="split-login__flor split-login__flor--2" />
           <div className="split-login__inner">
+            <div className="login-brand-mark">
+              <Building2 size={22} />
+              <span>Acceso del personal autorizado</span>
+            </div>
+
             <span className="split-login__secure">
-              <ShieldCheck size={14} strokeWidth={2.6} /> Conexión segura
+              <ShieldCheck size={14} strokeWidth={2.6} /> Conexion segura
             </span>
-            <h2>Inicia sesión</h2>
-            <p className="split-login__sub">Acceso del personal · ingresa con tu DNI.</p>
+            <h2>Inicia sesion</h2>
+            <p className="split-login__sub">Ingresa con tus credenciales institucionales para operar el core.</p>
 
             <form onSubmit={submit}>
               <div className="lp-field">
-                <label htmlFor="dni">Número de DNI</label>
+                <label htmlFor="dni">Numero de DNI</label>
                 <div className="lp-input">
                   <User className="lp-input__icon" size={18} />
                   <input
@@ -319,8 +143,9 @@ export default function HomePage() {
                   />
                 </div>
               </div>
+
               <div className="lp-field">
-                <label htmlFor="pwd">Contraseña</label>
+                <label htmlFor="pwd">Contrasena</label>
                 <div className="lp-input">
                   <Lock className="lp-input__icon" size={18} />
                   <input
@@ -328,7 +153,7 @@ export default function HomePage() {
                     type="password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="(en desarrollo: tu DNI)"
+                    placeholder="Ingresa tu contrasena"
                     autoComplete="current-password"
                     required
                   />
@@ -341,32 +166,34 @@ export default function HomePage() {
                   Recordarme
                 </label>
                 <button type="button" className="lp-link" onClick={() => setOlvido((v) => !v)}>
-                  ¿Olvidó su contraseña?
+                  Olvide mi contrasena
                 </button>
               </div>
 
-              {olvido && (
-                <div className="lp-hint">
-                  Contacta al administrador de tu agencia para restablecer tu contraseña.
-                </div>
-              )}
+              {olvido && <div className="lp-hint">Solicita el restablecimiento al administrador de tu agencia.</div>}
               {error && <div className="lp-error">{error}</div>}
 
               <button className="btn-login" type="submit" disabled={loading}>
                 <LogIn size={18} strokeWidth={2.4} />
-                {loading ? 'Ingresando…' : 'Iniciar sesión'}
+                {loading ? 'Ingresando...' : 'Iniciar sesion'}
               </button>
             </form>
+
+            <div className="login-quick-links" aria-label="Accesos informativos">
+              <a href="#seguridad">
+                Seguridad <ArrowRight size={14} />
+              </a>
+              <a href="#soporte">
+                Soporte <ArrowRight size={14} />
+              </a>
+            </div>
           </div>
         </aside>
-      </div>
+      </main>
 
       <footer className="home-footer-bar">
-        <span>© 2026 Banco Andino · Core Financiero — Sistema interno</span>
-        <span>
-          <a href="#terminos">Términos</a> · <a href="#privacidad">Privacidad</a> ·{' '}
-          <a href="#soporte">Soporte</a>
-        </span>
+        <span>Banco de la Nacion - Core bancario</span>
+        <span>Ambiente de desarrollo web</span>
       </footer>
     </div>
   )
